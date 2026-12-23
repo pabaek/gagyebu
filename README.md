@@ -6,4 +6,5 @@
 - 개인 분류 규칙은 내역과 함께 잠겨 저장된다. `rules.js`에는 누구에게나 맞는 규칙만 둔다.
 - `dashboard.js`, `catman.js`, `app.css`: 화면. `core.js`: 파일 읽기. `cloud.js`: 로그인과 저장소. `ui.js`: 잠금 화면, 파일 넣기, 백업. `mobile.js`: 앱 설치와 뒤로가기.
 - 새 파일을 더하면 `index.html`의 script와 `sw.js`의 SHELL에도 넣는다.
-- 고치면 바로 https://pabaek.github.io/gagyebu/ 에 반영된다.
+- 고친 뒤에는 `index.html`의 `?v=` 숫자를 올린다. 그래야 새 코드와 옛 코드가 섞이지 않는다.
+- 고치면 1분쯤 뒤 https://pabaek.github.io/gagyebu/ 에 반영된다.
