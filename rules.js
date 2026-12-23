@@ -18,27 +18,37 @@ window.GBRules = (() => {
   function prepare(recs, rules) {
     return recs.filter((r) => r.name !== '*****' && r.amt && !find(rules, 'skip', r)).map((r) => { const u = find(rules, 'rename', r); return u ? { ...r, name: u.to, was: r.name } : r; });
   }
-  function one(r, rules, own) {
+  const who = (r) => (String(r.name).match(PERSON) || [])[1] || '';
+  // 전에 이 사람에게 보낸(받은) 돈을 어떤 항목으로 두었는지. 가장 많이 쓴 항목을 따른다
+  function peopleOf(old) {
+    const m = new Map();
+    for (const r of old) { const p = who(r); if (!p || r.kind === '이체') continue; const q = `${r.kind}|${p}`; if (!m.has(q)) m.set(q, new Map()); if (r.flag || r.cat === '확인 필요' || r.amt <= 0) continue; const g = m.get(q), k = `${r.cat}|${r.cat0}|${r.sub}`; g.set(k, (g.get(k) || 0) + 1); }
+    return new Map([...m].map(([q, g]) => { const top = [...g].sort((a, b) => b[1] - a[1])[0]; return [q, top ? top[0].split('|') : null]; }));
+  }
+  function one(r, rules, own, people) {
     const x = { date: r.date, time: r.time, month: r.date.slice(0, 7), kind: '', cat: '', cat0: '', sub: '', name: r.name, amt: 0, pay: r.pay, routine: '', flag: '', review: 0, bs_cat: r.bs, unsure: 0 };
-    const mv = find(rules, 'move', r) || (own.test(r.name) || r.bs === '내계좌이체' ? { cat: MINE } : null);
+    const p0 = who(r) || '?', mv = find(rules, 'move', r) || (own.test(r.name) || r.bs === '내계좌이체' ? { cat: MINE } : null) || common(r, rules);
     if (mv) return Object.assign(x, { kind: '이체', cat: mv.cat, cat0: mv.cat, amt: -r.amt, routine: mv.routine || '', sub: WHY[mv.cat] || (own.test(r.name) ? '' : '내 증권 계좌') });
     if (r.type === '수입' || (r.type === '이체' && r.amt > 0)) {
       const u = find(rules, 'income', r); Object.assign(x, { kind: '수입', amt: r.amt });
       x.cat = u ? u.cat : r.bs === '급여' ? '근로소득' : /^\d\d\.\d\d~|이자/.test(r.name) ? '이자' : /세무서|지방세.*환급/.test(r.name) ? '세금 환급' : /환불|캐시백|보상비/.test(r.name) ? '환불·캐시백' : '개인 입금';
-      if (x.cat === '개인 입금' && r.amt >= 500000) x.flag = '확인 필요';
+      if (x.cat === '개인 입금' && r.amt >= 500000 && !people.has(`수입|${p0}`)) x.flag = '확인 필요';
+      if (!u && x.cat === '개인 입금' && people.get(`수입|${p0}`)) x.cat = people.get(`수입|${p0}`)[0];
       if (r.bs === '급여') x.routine = '급여';
       x.cat0 = x.cat; return x;
     }
     x.kind = '지출'; x.amt = -r.amt; let auto = false;
     const set = (cat, cat0, sub = '') => { x.cat = cat; x.cat0 = cat0; x.sub = sub; }, ask = (sub) => { set('확인 필요', '확인 필요', sub); x.flag = '확인 필요'; };
-    const u = find(rules, 'spend', r), p = (r.name.match(PERSON) || [])[1], none = !r.bs || r.bs === '미분류';
+    const u = find(rules, 'spend', r), p = (r.name.match(PERSON) || [])[1], none = !r.bs || r.bs === '미분류', sent = p && (none || r.bs === '이체') && !/카드/.test(r.pay);
     if (r.cur && r.cur !== 'KRW') ask(`외화 ${r.cur}`);
     else if (u) { set(u.cat, u.cat0 || u.cat, u.sub); x.routine = u.routine || ''; if (u.annual) x.annual = 1; if (u.cat === '확인 필요') x.flag = '확인 필요'; }
     else if (/쿠팡/.test(r.name) && !/와우|이츠/.test(r.name)) ask('쿠팡 상품 미확인');
     else if (/경찰/.test(r.name)) set('주거·고정비', '공과금·과태료');
     else if (none && SHOP.test(r.name)) set('생활·쇼핑', '쇼핑');
     else if (none && GATEWAY.test(r.name)) ask('결제대행사 이름');
-    else if (none && p) { if (Math.abs(r.amt) < 50000) set('기타', '기타 송금', '소액 송금'); else ask('개인 송금'); }
+    // 사람에게 보낸 돈은 '확인 필요'로 쌓지 않는다. 전에 정한 항목이 있으면 그대로, 없으면 기타에 두고 큰 것만 settle에서 사람마다 한 번 묻는다
+    else if (sent && people.get(`지출|${p}`)) set(...people.get(`지출|${p}`));
+    else if (sent) set('기타', '기타 송금', Math.abs(r.amt) < 50000 ? '소액 송금' : '개인 송금');
     else if (!none && BS[r.bs]) { set(...BS[r.bs]); auto = true; }
     else ask('');
     if (!x.sub && x.amt < 0 && !x.flag) x.sub = '환불·취소';
@@ -47,6 +57,19 @@ window.GBRules = (() => {
     if (x.cat === '확인 필요' && Math.abs(x.amt) < 50000 && !x.sub.startsWith('외화')) { set('기타', '기타', '용도 미확인'); x.flag = ''; } // 5만 원보다 적은 모르는 결제는 묻지 않는다
     if (auto && x.amt >= 100000) x.review = 1;
     return x;
+  }
+  // 내 규칙이 없어도 되는 것: 카드대금과 페이 충전은 쓴 내역이 따로 찍히므로 지출로 두 번 세지 않는다
+  function common(r, rules) {
+    if (r.amt >= 0 || !ACCOUNT.test(r.pay) || find(rules, 'spend', r)) return null;
+    if (r.bs === '카드대금' && /카드/.test(r.name)) return { cat: '카드대금' };
+    if (/^(네이버페이|토스페이|카카오페이|포인트)\s*충전$|^충전 내역$/.test(r.name)) return { cat: '페이 충전' };
+    return null;
+  }
+  // 처음 보는 사람에게 보낸 돈이 모두 30만 원 이상이면, 가장 큰 한 건만 묻는다
+  function askOnce(rows, people) {
+    const by = new Map();
+    for (const r of rows) { const p = who(r); if (r.kind !== '지출' || r.cat0 !== '기타 송금' || !p || r.amt <= 0 || people.has(`지출|${p}`)) continue; const g = by.get(p) || { sum: 0, top: r }; g.sum += r.amt; if (r.amt > g.top.amt) g.top = r; by.set(p, g); }
+    for (const g of by.values()) if (g.sum >= 300000) g.top.flag = '확인 필요';
   }
   const mins = (r) => +r.time.slice(0, 2) * 60 + +r.time.slice(3, 5);
   // 새로 들어온 줄(add)만 고친다. 이미 있던 줄(all의 나머지)은 견줄 때만 본다
@@ -91,7 +114,7 @@ window.GBRules = (() => {
     old.filter(inn).forEach((r) => { const q = keyOf(r.date, signed(r), r.name); if (!mine.has(q)) mine.set(q, []); mine.get(q).push(r); });
     const same = [], fresh = [];
     for (const r of add) { const v = mine.get(keyOf(r.date, r.amt, r.name)); if (!v || !v.length) { fresh.push(r); continue; } let i = v.findIndex((x) => x.time === r.time && x.pay === r.pay); if (i < 0) i = v.findIndex((x) => x.pay === r.pay); if (i < 0) i = 0; same.push(v.splice(i, 1)[0]); }
-    const left = [...mine.values()].flat(), kept = left.filter((r) => k.has(r.pay)), own = ownTest(rules), made = fresh.map((r) => one(r, rules, own)), base = [...rest, ...same, ...kept], s = settle(made, [...base, ...made], own);
+    const left = [...mine.values()].flat(), kept = left.filter((r) => k.has(r.pay)), own = ownTest(rules), people = peopleOf(old), made = fresh.map((r) => one(r, rules, own, people)), base = [...rest, ...same, ...kept], s = settle(made, [...base, ...made], own); askOnce(s.rows, people);
     return { rows: sort([...base, ...s.rows]), added: s.rows, gone: left.length - kept.length };
   }
   // 대금은 나갔는데 쓴 내역이 없는 카드, 규칙에 없는 카드대금 (최근 석 달)

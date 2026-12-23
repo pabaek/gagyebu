@@ -7,9 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="가계부">
-<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest?v=3">
-<link rel="stylesheet" href="app.css?v=3">
+<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest?v=4">
+<link rel="stylesheet" href="app.css?v=4">
 </head>
 <body>
 <main>
@@ -22,7 +22,8 @@
   <div data-gate="error" hidden><p id="gate-error"></p><div class="gb-acts"><button type="button" class="gb-btn" id="gate-retry">새로 고침</button><button type="button" class="gb-linkbtn" data-act="logout">다른 계정으로 로그인</button></div></div>
   <div data-gate="out" hidden><p>구글로 로그인한 뒤 비밀번호를 넣으면 PC와 폰에서 같은 내역을 볼 수 있어요.</p><p class="gb-msg" id="out-msg" hidden></p><button type="button" class="gb-btn" id="gate-login">구글로 로그인</button></div>
   <form data-gate="new" id="new-form" class="gb-form" hidden>
-   <p>가계부를 잠글 비밀번호를 숫자 4자리나 6자리로 정해 주세요.</p>
+   <p class="gb-warnbox"><b><span class="gate-mailtext"></span> 계정에는 아직 가계부가 없어요.</b> 다른 기기에서 쓰던 가계부가 있으면 그때 로그인한 계정으로 들어와야 같은 내역이 보여요. <button type="button" class="gb-linkbtn" data-act="logout">다른 계정으로 로그인</button></p>
+   <p>새로 시작하려면 가계부를 잠글 비밀번호를 숫자 4자리나 6자리로 정해 주세요.</p>
    <input type="text" name="username" autocomplete="username" class="gate-mail" hidden>
    <label>비밀번호<input class="gb-in" type="password" id="new-pw" autocomplete="new-password" inputmode="numeric" maxlength="6" required><small>숫자 4자리 또는 6자리</small></label>
    <label>한 번 더<input class="gb-in" type="password" id="new-pw2" autocomplete="new-password" inputmode="numeric" maxlength="6" required></label>
@@ -369,7 +370,9 @@
    <li>'내 계좌예요'를 고른 이름은 다음부터 내부 이체로 봐요. 만 원 단위가 아니면 다시 물어봐요.</li>
    <li>충전한 돈의 절반도 쓴 내역이 없으면 검토 목록에 올려요.</li>
    <li>외화 거래는 원화로 바꾸지 않고 확인 필요로 둬요.</li>
-   <li>어디에 썼는지 모르는 결제와 송금은 5만 원 이상이면 확인 필요로, 더 적으면 기타로 둬요.</li>
+   <li>어디에 썼는지 모르는 결제는 5만 원 이상이면 확인 필요로, 더 적으면 기타로 둬요.</li>
+   <li>사람에게 보낸 돈은 전에 정한 항목을 따르고, 처음 보는 사람이면 기타로 둬요. 처음 보는 사람에게 보낸 돈이 모두 30만 원 이상일 때만 가장 큰 한 건을 검토 목록에 올려요.</li>
+   <li>카드대금과 페이 충전은 쓴 내역이 따로 있으니 지출로 세지 않아요.</li>
    <li>1년에 한 번 나가는 구독처럼 정기 지출로 안 잡힌 건은 ✎에서 '매달'이나 '1년마다'를 고르면 들어가요. 연간 구독은 '추이'의 정기 출금에 따로 모여요.</li>
    <li>음수 금액은 환불·취소예요.</li>
    <li>쿠팡처럼 무엇을 샀는지 안 나오는 결제는 관리 탭의 'AI로 상품명 붙이기'로 이름을 붙일 수 있어요.</li>
@@ -433,16 +436,16 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <script src="vendor/d3.min.js"></script>
 <script src="vendor/pako_inflate.min.js"></script>
-<script src="core.js?v=3"></script>
-<script src="rules.js?v=3"></script>
-<script src="cloud.js?v=3"></script>
-<script src="store.js?v=3"></script>
-<script src="dashboard.js?v=3"></script>
-<script src="catman.js?v=3"></script>
-<script src="ui.js?v=3"></script>
-<script src="mobile.js?v=3"></script>
+<script src="core.js?v=4"></script>
+<script src="rules.js?v=4"></script>
+<script src="cloud.js?v=4"></script>
+<script src="store.js?v=4"></script>
+<script src="dashboard.js?v=4"></script>
+<script src="catman.js?v=4"></script>
+<script src="ui.js?v=4"></script>
+<script src="mobile.js?v=4"></script>
 </body>
 </html>

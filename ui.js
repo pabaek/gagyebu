@@ -12,7 +12,7 @@
     const open = p === 'open'; opened = open; $('#gate').hidden = open; if (!open) { $('.gb').hidden = true; $('#welcome').hidden = true; [importDlg, restoreDlg].forEach((d) => d.open && d.close()); }
     all('[data-gate]', (el) => { el.hidden = el.dataset.gate !== p; });
     if (p === 'error') $('#gate-error').textContent = x; if (p === 'out') say($('#out-msg'), x || '', true);
-    const u = S.user(); $('#gate-who').hidden = !u || p === 'busy' || p === 'error'; if (u) { $('#gate-who span').textContent = u.email; all('.gate-mail', (i) => { i.value = u.email; }); }
+    const u = S.user(); $('#gate-who').hidden = !u || p === 'busy' || p === 'error'; if (u) { $('#gate-who span').textContent = u.email; all('.gate-mail', (i) => { i.value = u.email; }); all('.gate-mailtext', (i) => { i.textContent = u.email; }); }
     if (p === 'locked') { const n = S.pin(), i = $('#lock-pw'); i.inputMode = n ? 'numeric' : 'text'; i.maxLength = n || 200; i.placeholder = n ? `숫자 ${n}자리` : ''; setTimeout(() => i.focus(), 0); } $('#pw-now').inputMode = S.pin() ? 'numeric' : 'text'; if (p === 'new') setTimeout(() => $('#new-pw').focus(), 0);
     if (open) received();
   };
