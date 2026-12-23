@@ -22,11 +22,11 @@
   <div data-gate="error" hidden><p id="gate-error"></p><div class="gb-acts"><button type="button" class="gb-btn" id="gate-retry">새로 고침</button><button type="button" class="gb-linkbtn" data-act="logout">다른 계정으로 로그인</button></div></div>
   <div data-gate="out" hidden><p>구글로 로그인한 뒤 비밀번호를 넣으면 PC와 폰에서 같은 내역을 볼 수 있어요.</p><p class="gb-msg" id="out-msg" hidden></p><button type="button" class="gb-btn" id="gate-login">구글로 로그인</button></div>
   <form data-gate="new" id="new-form" class="gb-form" hidden>
-   <p>가계부를 잠글 비밀번호를 정해 주세요. 내역은 이 비밀번호로 잠근 뒤에 저장돼요.</p>
+   <p>가계부를 잠글 비밀번호를 숫자 4자리나 6자리로 정해 주세요.</p>
    <input type="text" name="username" autocomplete="username" class="gate-mail" hidden>
-   <label>비밀번호<input class="gb-in" type="password" id="new-pw" autocomplete="new-password" required><small>8자 이상. 다른 곳에서 쓰지 않는 긴 문장이면 더 안전해요.</small></label>
-   <label>한 번 더<input class="gb-in" type="password" id="new-pw2" autocomplete="new-password" required></label>
-   <p class="gb-warnbox"><b>비밀번호를 잊으면 아무도 내역을 되살릴 수 없어요.</b> 비밀번호 관리 앱이나 안전한 곳에 꼭 적어 두세요.</p>
+   <label>비밀번호<input class="gb-in" type="password" id="new-pw" autocomplete="new-password" inputmode="numeric" maxlength="6" required><small>숫자 4자리 또는 6자리</small></label>
+   <label>한 번 더<input class="gb-in" type="password" id="new-pw2" autocomplete="new-password" inputmode="numeric" maxlength="6" required></label>
+   <p class="gb-warnbox"><b>비밀번호를 잊으면 아무도 내역을 되살릴 수 없어요.</b> 꼭 기억할 수 있는 숫자로 정하고, 백업 파일도 만들어 두세요.</p>
    <label class="gb-check"><input type="checkbox" id="new-keep" checked> 이 기기에서는 다음부터 묻지 않기</label>
    <p id="new-msg" role="status" hidden></p><button type="submit" class="gb-btn">비밀번호 정하기</button>
   </form>
@@ -327,11 +327,11 @@
     <div class="gb-datagrid">
       <div><h3>내역</h3><p class="gb-note" id="data-state"></p><div class="gb-acts"><button type="button" class="gb-btn" data-act="import">내역 파일 넣기</button></div></div>
       <form id="pw-form" autocomplete="off"><div><h3>비밀번호 바꾸기</h3><p class="gb-note">바꾸면 이미 열어 둔 기기는 그대로 쓰고, 다음에 물을 때부터 새 비밀번호를 넣어요.</p></div>
-        <input class="gb-in" type="password" id="pw-now" autocomplete="current-password" placeholder="지금 비밀번호" aria-label="지금 비밀번호" required><input class="gb-in" type="password" id="pw-next" autocomplete="new-password" placeholder="새 비밀번호 (8자 이상)" aria-label="새 비밀번호" required><input class="gb-in" type="password" id="pw-again" autocomplete="new-password" placeholder="새 비밀번호 한 번 더" aria-label="새 비밀번호 한 번 더" required>
+        <input class="gb-in" type="password" id="pw-now" autocomplete="current-password" placeholder="지금 비밀번호" aria-label="지금 비밀번호" required><input class="gb-in" type="password" id="pw-next" autocomplete="new-password" inputmode="numeric" maxlength="6" placeholder="새 비밀번호 (숫자 4자리나 6자리)" aria-label="새 비밀번호" required><input class="gb-in" type="password" id="pw-again" autocomplete="new-password" inputmode="numeric" maxlength="6" placeholder="새 비밀번호 한 번 더" aria-label="새 비밀번호 한 번 더" required>
         <div class="gb-acts"><button type="submit" class="gb-btn gb-btn2">바꾸기</button></div><p id="pw-msg" role="status" hidden></p></form>
       <div><h3>이 기기</h3><p class="gb-note" id="dev-state"></p><div class="gb-acts"><button type="button" class="gb-btn gb-btn2" data-act="lock">지금 잠그기</button><button type="button" class="gb-linkbtn" data-act="logout">로그아웃</button></div></div>
       <form id="backup-form" autocomplete="off"><div><h3>백업</h3><p class="gb-note" id="backup-state"></p></div>
-        <input class="gb-in" type="password" id="backup-pw" autocomplete="new-password" placeholder="백업 비밀번호" aria-label="백업 비밀번호" required>
+        <input class="gb-in" type="password" id="backup-pw" autocomplete="new-password" placeholder="백업 비밀번호 (4자 이상, 길수록 안전)" aria-label="백업 비밀번호" required>
         <div class="gb-acts"><button type="submit" class="gb-btn gb-btn2">백업 만들기</button><button type="button" class="gb-linkbtn" data-act="restore">백업 불러오기</button></div><p id="backup-msg" role="status" hidden></p></form>
       <div id="share-box"><h3>공유로 받기 <span class="gb-testtag">시험 기능</span></h3><p class="gb-note">메일에서 뱅크샐러드 파일을 길게 누르거나 연 다음 <b>공유 → 가계부</b>를 고르면, 파일을 따로 저장하지 않고 바로 넣을 수 있어요. 안드로이드에서 크롬으로 가계부를 설치했을 때만 목록에 나와요.</p><p class="gb-note" id="share-state"></p></div>
       <div id="app-box"><h3>앱처럼 쓰기</h3><p class="gb-note">홈 화면에 설치하면 주소창 없이 앱처럼 열려요.</p><div class="gb-acts"><button type="button" class="gb-btn gb-btn2" id="app-btn">설치 방법 보기</button></div></div>

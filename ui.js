@@ -13,13 +13,23 @@
     all('[data-gate]', (el) => { el.hidden = el.dataset.gate !== p; });
     if (p === 'error') $('#gate-error').textContent = x; if (p === 'out') say($('#out-msg'), x || '', true);
     const u = S.user(); $('#gate-who').hidden = !u || p === 'busy' || p === 'error'; if (u) { $('#gate-who span').textContent = u.email; all('.gate-mail', (i) => { i.value = u.email; }); }
-    if (p === 'locked') setTimeout(() => $('#lock-pw').focus(), 0); if (p === 'new') setTimeout(() => $('#new-pw').focus(), 0);
+    if (p === 'locked') { const n = S.pin(), i = $('#lock-pw'); i.inputMode = n ? 'numeric' : 'text'; i.maxLength = n || 200; i.placeholder = n ? `숫자 ${n}자리` : ''; setTimeout(() => i.focus(), 0); } $('#pw-now').inputMode = S.pin() ? 'numeric' : 'text'; if (p === 'new') setTimeout(() => $('#new-pw').focus(), 0);
     if (open) received();
   };
   const busy = async (form, msg, f) => { const b = form.querySelector('[type=submit]'); b.disabled = true; say(msg, '잠시만요…'); try { await f(); say(msg, ''); form.reset(); } catch (e) { console.error(e); say(msg, why(e, '저장하지 못했어요. 인터넷을 확인하고 다시 해 주세요.'), true); } finally { b.disabled = false; } };
   $('#gate-login').addEventListener('click', () => S.login()); $('#gate-retry').addEventListener('click', () => location.reload());
   $('#new-form').addEventListener('submit', (e) => { e.preventDefault(); const pw = $('#new-pw').value; if (pw !== $('#new-pw2').value) return say($('#new-msg'), '두 비밀번호가 달라요.', true); busy(e.target, $('#new-msg'), () => S.create(pw, $('#new-keep').checked)); });
-  $('#lock-form').addEventListener('submit', (e) => { e.preventDefault(); busy(e.target, $('#lock-msg'), () => S.unlock($('#lock-pw').value, $('#lock-keep').checked)).then(() => { if (!$('#lock-msg').hidden) $('#lock-pw').select(); }); });
+  // 다섯 번 틀리면 1분 쉬게 해서, 기기를 주운 사람이 숫자를 하나씩 눌러 보기 어렵게 한다
+  const miss = (v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('gb-miss') || '{"n":0,"t":0}'); localStorage.setItem('gb-miss', JSON.stringify(v)); } catch {} return { n: 0, t: 0 }; };
+  let opening = false; const tryOpen = async () => {
+    if (opening) return; const m = miss(), left = m.n >= 5 && m.n % 5 === 0 ? Math.ceil((m.t + 60000 - Date.now()) / 1000) : 0; if (left > 0) { $('#lock-pw').value = ''; return say($('#lock-msg'), `여러 번 틀렸어요. ${left}초 뒤에 다시 해 주세요.`, true); }
+    opening = true; const pw = $('#lock-pw').value, keep = $('#lock-keep').checked;
+    await busy($('#lock-form'), $('#lock-msg'), async () => { try { await S.unlock(pw, keep); miss({ n: 0, t: 0 }); } catch (e) { if (e.code === 'password') miss({ n: m.n + 1, t: Date.now() }); throw e; } });
+    opening = false; if (!$('#lock-msg').hidden) { $('#lock-pw').value = ''; $('#lock-pw').focus(); }
+  };
+  $('#lock-form').addEventListener('submit', (e) => { e.preventDefault(); tryOpen(); });
+  $('#lock-pw').addEventListener('input', (e) => { const n = S.pin(); if (n && e.target.value.length === n) tryOpen(); }); // 자릿수를 다 누르면 바로 연다
+  ['#new-pw', '#new-pw2', '#pw-next', '#pw-again'].forEach((s) => $(s).addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, ''); }));
   $('#lost-word').addEventListener('input', (e) => { $('#lost-go').disabled = e.target.value.trim() !== '지우기'; });
   $('#lost-word').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
   $('#lost-go').addEventListener('click', async () => { try { await S.wipe(); $('#lost-word').value = ''; } catch { say($('#lock-msg'), '지우지 못했어요. 인터넷을 확인해 주세요.', true); } });
@@ -79,7 +89,7 @@
   const b64 = (u) => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); }, un64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
   const keyOf = async (pw, salt, n) => crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: n }, await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.normalize('NFC')), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
   $('#backup-form').addEventListener('submit', async (e) => {
-    e.preventDefault(); const msg = $('#backup-msg'), pw = $('#backup-pw').value; if (pw.length < 8) return say(msg, '백업 비밀번호는 8자 이상으로 정해 주세요.', true);
+    e.preventDefault(); const msg = $('#backup-msg'), pw = $('#backup-pw').value; if (pw.length < 4) return say(msg, '백업 비밀번호는 4자 이상으로 정해 주세요.', true);
     try {
       const { filePw, ...s } = S.get(), salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), body = new TextEncoder().encode(JSON.stringify({ app: 'gagyebu', v: 1, savedAt: new Date().toISOString(), ...s }));
       const data = b64(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await keyOf(pw, salt, 600000), body))), file = new File([JSON.stringify({ app: 'gagyebu', v: 1, locked: true, iter: 600000, salt: b64(salt), iv: b64(iv), data })], `가계부 백업 ${gb.today()}.json`, { type: 'application/json' });
