@@ -38,6 +38,9 @@
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden && asking) ask(false); });
 
+  /* [공유로 받기: 시험 기능] 공유 목록에 뜨게 하는 설정은 안드로이드 크롬에만 준다. 삼성 인터넷은 이 설정이 있으면 설치에 실패할 수 있다 */
+  if (/Android/.test(navigator.userAgent) && /Chrome\//.test(navigator.userAgent) && !/SamsungBrowser|; wv\)|KAKAOTALK|EdgA|OPR\//i.test(navigator.userAgent)) document.querySelector('link[rel=manifest]').href = 'manifest-share.webmanifest?v=3';
+
   /* 앱처럼 설치: 휴대폰에서만 권하고, 닫으면 2주 동안 다시 권하지 않는다 */
   let ev = null; const bar = $('#app-bar');
   const later = () => { try { return Number(localStorage.getItem('gb-app')) > Date.now(); } catch { return false; } };
