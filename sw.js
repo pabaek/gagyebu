@@ -1,6 +1,6 @@
 /* 가계부: 인터넷이 있으면 새 화면을 받고, 없을 때만 저장해 둔 화면을 연다. 내역은 여기 저장하지 않는다. */
-const C = 'gagyebu-2', INBOX = 'gagyebu-inbox', HOME = new URL(self.registration.scope).pathname;
-const SHELL = ['./', 'app.css', 'config.js', 'cloud.js', 'core.js', 'rules.js', 'store.js', 'dashboard.js', 'catman.js', 'ui.js', 'mobile.js', 'vendor/d3.min.js', 'vendor/pako_inflate.min.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png'];
+const C = 'gagyebu-3', INBOX = 'gagyebu-inbox', HOME = new URL(self.registration.scope).pathname;
+const SHELL = ['./', 'theme.js', 'app.css', 'config.js', 'cloud.js', 'core.js', 'rules.js', 'store.js', 'dashboard.js', 'catman.js', 'ui.js', 'mobile.js', 'vendor/d3.min.js', 'vendor/pako_inflate.min.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png'];
 const LIB = /^https:\/\/www\.gstatic\.com\/firebasejs\//;
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(C).then((c) => Promise.all(SHELL.map((u) => fetch(u, { cache: 'no-cache' }).then((r) => r.ok && c.put(u, r)).catch(() => {}))))); });
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => /^gagyebu-\d+$/.test(n) && n !== C).map((n) => caches.delete(n)))).then(() => self.clients.claim())));

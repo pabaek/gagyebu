@@ -13,6 +13,14 @@
   --color-ok: #53c556; --color-bad: #f49090; --color-warn: #e49c06;
   --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05; --c5: #e24d8b; --c6: #0aac23;
   --cds-surface-popover: #303030; --cds-chart-grid: rgba(255, 255, 255, .1); --cds-chart-axis: #383838; --cds-chart-reference: #959595; --cds-text-secondary: rgba(255, 255, 255, .57); --cds-shadow-popover: 0 8px 24px rgba(0, 0, 0, .32), 0 2px 6px rgba(0, 0, 0, .2); } }
+:root[data-theme="dark"] { color-scheme: dark;
+  --color-bg: #0b0b0b; --color-panel: #1f1f1f; --color-fg: rgba(255, 255, 255, .93); --color-fg-muted: rgba(255, 255, 255, .57); --color-border: rgba(255, 255, 255, .22); --color-border-line: rgba(255, 255, 255, .08);
+  --color-ok: #53c556; --color-bad: #f49090; --color-warn: #e49c06;
+  --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05; --c5: #e24d8b; --c6: #0aac23;
+  --cds-surface-popover: #303030; --cds-chart-grid: rgba(255, 255, 255, .1); --cds-chart-axis: #383838; --cds-chart-reference: #959595; --cds-text-secondary: rgba(255, 255, 255, .57); --cds-shadow-popover: 0 8px 24px rgba(0, 0, 0, .32), 0 2px 6px rgba(0, 0, 0, .2); }
+:root.gb-only { color-scheme: only light; }
+/* 브라우저가 색을 강제로 바꾸는 경우: 흰 테두리와 작은 흰 칸만 그대로 남아 글씨를 덮으므로 쓰지 않는다 */
+.gb-forced svg text { stroke: none !important; } .gb-forced .gb .gb-q1 { background: transparent; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-padding-top: 116px; -webkit-text-size-adjust: 100%; }

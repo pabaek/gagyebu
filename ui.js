@@ -154,6 +154,9 @@
   });
   lb.undo.addEventListener('click', async () => { const u = lbBefore; if (!u) return; try { await S.update((s) => ({ ...s, edits: [...s.edits.filter((e) => !u.ids.has(e.id)), ...u.before] })); lbBefore = null; lb.undo.hidden = true; say(lb.msg, '되돌렸어요.'); } catch { say(lb.msg, '되돌리지 못했어요.', true); } });
 
+  const picks = document.querySelectorAll('[data-theme-set]'), mark = () => picks.forEach((b) => { const on = b.dataset.themeSet === GBTheme.get(); b.setAttribute('aria-pressed', String(on)); b.classList.toggle('gb-btn2', !on); });
+  picks.forEach((b) => b.addEventListener('click', () => { GBTheme.set(b.dataset.themeSet); mark(); })); mark();
+
   /* ---------- 상태와 안내 ---------- */
   dash.onData(() => {
     const s = S.get(), ds = s.tx.map((r) => r.date).sort(), lo = ds[0] || '', hi = ds[ds.length - 1] || '';
