@@ -32,7 +32,8 @@ window.GBStore = (() => {
   const keep = async (yes) => { kept = yes; try { await idb('readwrite', (s) => (yes ? s.put({ uid: user.uid, id: meta.id, key }, 'key') : s.delete('key'))); } catch { kept = false; } };
 
   /* ---------- 흐름: 로그인 → 비밀번호 → 열림 ---------- */
-  const phase = (p, x) => listener(p, x);
+  let slow = 0; // '여는 중'에서 15초 넘게 멈추면 그대로 두지 않고 다시 할 수 있게 알린다
+  const phase = (p, x) => { clearTimeout(slow); if (p === 'busy') slow = setTimeout(() => listener('error', `여는 데 너무 오래 걸려요. 인터넷을 확인하고 새로 고쳐 주세요. (${user ? (meta ? '내역' : '저장소') : '로그인'} 단계)`), 15000); listener(p, x); };
   const stop = () => { stops.forEach((f) => f()); stops = []; seen = {}; state = blank(); key = null; };
   const bad = (e) => phase('error', e && e.code === 'permission-denied' ? '이 구글 계정으로는 쓸 수 없는 가계부예요. 다른 계정으로 로그인해 주세요.' : '저장소에 연결하지 못했어요. 인터넷을 확인하고 새로 고쳐 주세요.');
   const take = (n, v) => { if (n === 'tx') state = { ...state, tx: clean({ tx: v.tx }).tx }; else { const c = clean(v); state = { ...c, tx: state.tx }; } };

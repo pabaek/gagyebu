@@ -2,7 +2,13 @@
 window.GBCloud = window.GBCloud || (() => {
   const C = window.GBCONFIG, on = !!(C.firebase && window.firebase); if (!on) return { ready: false };
   firebase.initializeApp(C.firebase); const auth = firebase.auth(), fs = firebase.firestore(), B = firebase.firestore.Blob;
-  fs.enablePersistence({ synchronizeTabs: true }).catch(() => {}); // 인터넷이 없을 때도 잠긴 사본을 열 수 있게
+  // 인터넷이 없을 때 열 잠긴 사본. Firestore의 기기 저장 기능은 뒤에 얼어 있는 탭이 하나만 있어도 로그인이 영원히 멈춰서 쓰지 않는다. 여기는 늦으면 그냥 건너뛴다
+  const soon = (p, ms = 1500) => Promise.race([p, new Promise((ok) => setTimeout(ok, ms))]).catch(() => {});
+  const copy = (mode, f) => soon(new Promise((ok, no) => {
+    const q = indexedDB.open('gagyebu-copy', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onerror = () => no(q.error);
+    q.onsuccess = () => { const db = q.result; db.onversionchange = () => db.close(); const t = db.transaction('kv', mode), r = f(t.objectStore('kv')); t.oncomplete = () => { db.close(); ok(r && r.result); }; t.onerror = t.onabort = () => { db.close(); no(t.error); }; };
+  }));
+  try { indexedDB.deleteDatabase(`firestore/[DEFAULT]/${C.firebase.projectId}/main`); } catch {} // 예전 방식의 사본. 끝나기를 기다리지 않는다
   const here = location.origin + location.pathname.replace(/index\.html$/, ''), rnd = () => [...crypto.getRandomValues(new Uint8Array(18))].map((x) => x.toString(16).padStart(2, '0')).join('');
   const root = () => fs.collection('gagyebu').doc(auth.currentUser.uid), ref = (n) => (n === 'meta' ? root() : root().collection('parts').doc(n));
   const out = (d) => { if (!d.exists) return null; const v = d.data(); return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x instanceof B ? x.toUint8Array() : x])); };
@@ -25,11 +31,20 @@ window.GBCloud = window.GBCloud || (() => {
     },
     onUser: (f) => auth.onAuthStateChanged((u) => f(u ? { uid: u.uid, email: u.email } : null)),
     logout: () => auth.signOut(),
-    watch: (n, f, bad) => ref(n).onSnapshot({ includeMetadataChanges: true }, (d) => { if (!d.exists && d.metadata.fromCache) return; f(out(d)); }, bad), // 아직 서버를 못 읽은 '없음'은 무시
+    // 서버에서 읽은 것이 먼저다. 서버를 못 읽으면(오프라인) 이 기기의 잠긴 사본을 보여 준다
+    watch(n, f, bad) {
+      const id = `${auth.currentUser.uid}|${n}`; let live = false, over = false;
+      const saved = async () => { if (live || over) return; const v = await copy('readonly', (s) => s.get(id)); if (v && !live && !over) f(v); };
+      const off = ref(n).onSnapshot({ includeMetadataChanges: true }, (d) => {
+        if (d.metadata.fromCache && !live) { if (!d.exists) saved(); return; }
+        if (d.metadata.hasPendingWrites) return; live = true; const v = out(d); f(v); copy('readwrite', (s) => (v ? s.put(v, id) : s.delete(id)));
+      }, bad);
+      if (!navigator.onLine) saved(); return () => { over = true; off(); };
+    },
     transact: (names, fn) => fs.runTransaction(async (t) => {
       const got = {}; for (const n of names) got[n] = out(await t.get(ref(n)));
       const next = await fn(got); for (const [n, v] of Object.entries(next.set || {})) { if (v) t.set(ref(n), inn(v)); else t.delete(ref(n)); } return next.value;
     }),
-    clearLocal: async () => { try { await fs.terminate(); await fs.clearPersistence(); } catch {} },
+    clearLocal: () => copy('readwrite', (s) => s.clear()),
   };
 })();
