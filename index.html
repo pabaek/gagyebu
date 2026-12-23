@@ -1,452 +1,58 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>가계부</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com/firebasejs/; style-src 'self' 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.gstatic.com/firebasejs/; form-action 'none'; base-uri 'none'">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="가계부">
-<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest?v=7">
-<script src="theme.js?v=7"></script><link rel="stylesheet" href="app.css?v=7">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>가계부 — 새 주소로 이동</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<noscript><meta http-equiv="refresh" content="0;url=https://pabaek.github.io/gagyebu-share/"></noscript>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 15px/1.6 system-ui, -apple-system, sans-serif; background: #f9f9f9; color: #222; padding: 24px; }
+  main { max-width: 360px; text-align: center; background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 28px 24px; }
+  h1 { margin: 0 0 8px; font-size: 19px; }
+  p { margin: 0 0 18px; color: #555; font-size: 14px; }
+  a { display: inline-block; padding: 11px 20px; border-radius: 10px; background: #2563eb; color: #fff; text-decoration: none; font-weight: 600; }
+  small { display: block; margin-top: 14px; color: #777; font-size: 12px; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #141619; color: #e5e7eb; }
+    main { background: #1c1f24; border-color: #2c313a; }
+    p, small { color: #9ca3af; }
+  }
+</style>
 </head>
 <body>
 <main>
-<noscript>이 가계부는 자바스크립트를 켜야 쓸 수 있어요.</noscript>
-<section id="gate" aria-live="polite">
- <div class="gb-panel">
-  <img src="icon-180.png" alt="" width="56" height="56">
-  <h1>가계부</h1>
-  <div data-gate="busy"><p>여는 중이에요…</p></div>
-  <div data-gate="error" hidden><p id="gate-error"></p><div class="gb-acts"><button type="button" class="gb-btn" id="gate-retry">새로 고침</button><button type="button" class="gb-linkbtn" data-act="logout">다른 계정으로 로그인</button></div></div>
-  <div data-gate="out" hidden><p>구글로 로그인한 뒤 비밀번호를 넣으면 PC와 폰에서 같은 내역을 볼 수 있어요.</p><p class="gb-msg" id="out-msg" hidden></p><button type="button" class="gb-btn" id="gate-login">구글로 로그인</button></div>
-  <form data-gate="new" id="new-form" class="gb-form" hidden>
-   <p class="gb-warnbox"><b><span class="gate-mailtext"></span> 계정에는 아직 가계부가 없어요.</b> 다른 기기에서 쓰던 가계부가 있으면 그때 로그인한 계정으로 들어와야 같은 내역이 보여요. <button type="button" class="gb-linkbtn" data-act="logout">다른 계정으로 로그인</button></p>
-   <p>새로 시작하려면 가계부를 잠글 비밀번호를 숫자 4자리나 6자리로 정해 주세요.</p>
-   <input type="text" name="username" autocomplete="username" class="gate-mail" hidden>
-   <label>비밀번호<input class="gb-in" type="password" id="new-pw" autocomplete="new-password" inputmode="numeric" maxlength="6" required><small>숫자 4자리 또는 6자리</small></label>
-   <label>한 번 더<input class="gb-in" type="password" id="new-pw2" autocomplete="new-password" inputmode="numeric" maxlength="6" required></label>
-   <p class="gb-warnbox"><b>비밀번호를 잊으면 아무도 내역을 되살릴 수 없어요.</b> 꼭 기억할 수 있는 숫자로 정하고, 백업 파일도 만들어 두세요.</p>
-   <label class="gb-check"><input type="checkbox" id="new-keep" checked> 이 기기에서는 다음부터 묻지 않기</label>
-   <p id="new-msg" role="status" hidden></p><button type="submit" class="gb-btn">비밀번호 정하기</button>
-  </form>
-  <form data-gate="locked" id="lock-form" class="gb-form" hidden>
-   <input type="text" name="username" autocomplete="username" class="gate-mail" hidden>
-   <label>비밀번호<input class="gb-in" type="password" id="lock-pw" autocomplete="current-password" required></label>
-   <label class="gb-check"><input type="checkbox" id="lock-keep" checked> 이 기기에서는 다음부터 묻지 않기</label>
-   <p id="lock-msg" role="status" hidden></p><button type="submit" class="gb-btn">열기</button>
-   <details class="gate-lost"><summary>비밀번호를 잊었어요</summary><p>저장된 내역은 비밀번호 없이는 열 수 없어요. 백업 파일이 있으면 지금 내용을 지우고 새 비밀번호를 정한 뒤 백업을 불러올 수 있어요.</p>
-    <label>지우려면 '지우기'라고 적어 주세요<input class="gb-in" id="lost-word" autocomplete="off"></label><button type="button" class="gb-btn gb-btn2" id="lost-go" disabled>모두 지우고 새로 시작</button></details>
-  </form>
-  <p class="gb-note" id="gate-who" hidden><span></span> <button type="button" class="gb-linkbtn" data-act="logout">로그아웃</button></p>
- </div>
-</section>
-<section id="welcome" hidden>
- <div class="w-a"><h1>가계부가 비어 있어요</h1><p>옮기기 파일이나 백업 파일이 있으면 먼저 불러와 주세요. 없으면 뱅크샐러드에서 받은 내역 파일을 넣으면 돼요.</p><div class="gb-acts"><button type="button" class="gb-btn" data-act="restore">옮기기·백업 파일 불러오기</button></div></div>
- <div class="w-b"><h2>뱅크샐러드 파일 받는 법</h2><ol><li>뱅크샐러드 앱에서 오른쪽 위 메뉴 → 설정 → 데이터 내보내기 → 파일로 받기를 눌러요.</li><li>이메일과 파일 비밀번호를 정하면 메일로 zip 파일이 와요.</li><li>zip 파일을 풀지 말고 그대로 넣어요.</li></ol></div>
- <div class="gb-panel w-f"><div id="welcome-slot">
-  <form id="import-form" class="gb-form" autocomplete="off">
-   <p id="imp-shared" class="gb-warnbox" hidden></p>
-   <label id="imp-filebox">내역 파일<input class="gb-in" type="file" id="imp-file" accept=".zip,.xlsx,application/zip,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><small>뱅크샐러드에서 받은 zip 또는 엑셀(.xlsx)</small></label>
-   <label>파일 비밀번호<input class="gb-in" type="password" id="imp-pw" autocomplete="off"><small>뱅크샐러드에서 내보낼 때 정한 비밀번호예요.</small></label>
-   <label class="gb-check"><input type="checkbox" id="imp-keep"> 파일 비밀번호 기억하기</label>
-   <p id="imp-msg" role="status" hidden></p>
-   <div id="imp-ask" class="gb-ask" role="alertdialog" aria-label="내역이 줄어들어요" tabindex="-1" hidden><p id="imp-ask-text"></p><ul id="imp-ask-list"></ul>
-    <div class="gb-acts"><button type="button" class="gb-btn" data-ans="keep">빠진 결제수단은 남기고 넣기</button><button type="button" class="gb-btn gb-btn2" data-ans="replace">새 파일로 모두 바꾸기</button><button type="button" class="gb-linkbtn" data-ans="cancel">넣지 않기</button></div></div>
-   <div class="gb-acts"><button type="submit" class="gb-btn" id="imp-go">내역 넣기</button><button type="button" class="gb-linkbtn" id="import-close" data-close hidden>닫기</button></div>
-  </form></div></div>
-</section>
-<div class="gb" hidden>
- <header id="top" class="gb-head"><div>
-  <h1 class="gb-title">가계부</h1>
-  <p class="gb-lede"><span data-draw="s-month" class="dash-skeleton">—</span> 지출은 <b data-draw="s-spend" class="dash-skeleton">—</b>원이에요. <span class="gb-cmpwrap">지난달보다 <b data-draw="s-change" class="dash-skeleton">—</b>원 <span data-draw="s-dir">—</span>.</span> 가장 많이 쓴 항목은 <b data-draw="s-top" class="dash-skeleton">—</b>예요.</p>
-  <p class="gb-note" data-draw="s-partial"></p>
-  </div><div class="gb-headbtns"><button type="button" class="gb-btn" data-act="import">내역 넣기</button><button type="button" class="gb-btn gb-btn2 gb-lockbtn" data-act="lock" aria-label="지금 잠그기" title="지금 잠그기"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></button></div></header>
-
- <div class="gb-monthnav" id="monthnav">
-  <button type="button" class="gb-mstep" data-step="-1" aria-label="이전 달">‹</button>
-  <div class="gb-mstrip" data-draw="month-strip" role="group" aria-label="월 고르기"></div>
-  <button type="button" class="gb-mstep" data-step="1" aria-label="다음 달">›</button>
- </div>
-
- <section class="gb-kpis" id="kpis">
-  <div class="gb-card gb-flow">
-   <div class="gb-flowtop">
-  <div class="gb-flowcell gb-rcard" id="kpi-income" tabindex="0" role="button" aria-expanded="false" aria-label="수입, 눌러서 수입 내역 보기">
-   <h3>수입</h3>
-   <div class="gb-big dash-skeleton" data-draw="k-income">—</div>
-   <div class="gb-sub gb-hint">수입 내역 보기</div>
-   <div class="gb-pop gb-pop-wide"><h4>이 달 수입 (1,000원 이하 제외)</h4><ul data-draw="k-incomes"></ul></div>
-  </div>
-  <div class="gb-flowcell gb-rcard" id="kpi-spend" tabindex="0" role="button" aria-expanded="false" aria-label="지출, 눌러서 비싼 지출 10건 보기">
-   <h3>지출</h3>
-   <div class="gb-big dash-skeleton" data-draw="k-spend">—</div>
-   <div class="gb-sub">지난달 대비 <span data-draw="k-change">—</span></div>
-   <div class="gb-sub gb-hint">비싼 지출 10건 보기</div>
-   <div class="gb-pop gb-pop-wide"><h4>가장 비싼 지출 10건 (정기 지출 제외)</h4><ul data-draw="k-top10"></ul><h4 class="gb-cash-h" hidden>현금 지출</h4><ul data-draw="k-cashspend"></ul></div>
-  </div>
-   </div>
-   <div class="gb-netrow" id="kpi-net"><span>남은 돈 <small>수입 − 지출, 저축·투자 이체 전</small></span><b class="dash-skeleton" data-draw="k-net">—</b></div>
-  </div>
-  <div class="gb-card gb-rcard" id="kpi-routine" tabindex="0" role="button" aria-expanded="false" aria-label="정기 지출, 눌러서 전체 항목 보기">
-   <div class="gb-cardhead"><h3>정기 지출</h3>
-   <div class="gb-big dash-skeleton" data-draw="k-routine">—</div></div>
-   <ul class="gb-mini" data-draw="k-routine-top"></ul>
-   <div class="gb-sub gb-hint" data-draw="k-routine-more"></div>
-   <div class="gb-permonth" hidden>
-    <label class="gb-check"><input type="checkbox" class="gb-spread"> 연간 구독 나누기</label>
-    <span data-draw="k-annual-month"></span>
-   </div>
-   <div class="gb-pop"><h4>정기 지출 전체 항목</h4><ul data-draw="k-routine-items"></ul></div>
-  </div>
-  <div class="gb-card gb-todocard" id="kpi-review">
-   <h3>확인할 것</h3>
-   <div class="gb-todo" data-draw="k-todo"></div>
-  </div>
- </section>
- <div class="gb-unsure" id="unsure" data-draw="unsure-box"></div>
- <div id="notices"></div>
-  <nav class="gb-tabs" role="tablist" aria-label="보기">
-  <button type="button" role="tab" class="gb-tab" data-tab="month" aria-selected="true">이번 달</button>
-  <button type="button" role="tab" class="gb-tab" data-tab="trend" aria-selected="false">추이</button>
-  <button type="button" role="tab" class="gb-tab" data-tab="manage" aria-selected="false">관리</button>
-  <button type="button" role="tab" class="gb-tab" data-tab="search" aria-selected="false">검색</button>
- </nav>
- <div class="gb-panes">
- <div class="gb-pane" data-pane="month" role="tabpanel">
- <details class="gb-fold" id="calendar" open>
-  <summary>달력 <button type="button" class="gb-q1" aria-expanded="false" aria-label="달력 도움말">?</button></summary>
-  <div class="gb-helpbox" hidden><dl><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="none"><rect x="3" y="8" width="5" height="8" rx="1.2" opacity=".25"/><rect x="9.5" y="8" width="5" height="8" rx="1.2" opacity=".55"/><rect x="16" y="8" width="5" height="8" rx="1.2"/></g></svg>날짜 칸의 색</dt><dd>돈을 많이 쓴 날일수록 파란색이 진해요.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l12 7-5.2 1.4L10 18z"/></svg>마우스 올리기</dt><dd>컴퓨터에서 날짜에 마우스를 올리면 그날 내역이 작은 창으로 나와요.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="7.5"/></svg>날짜 누르기</dt><dd>달력 아래에 그날 전체 내역이 펼쳐져요.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M7.5 8.5L4 12l3.5 3.5M16.5 8.5L20 12l-3.5 3.5"/></svg>기간 고르기</dt><dd>날짜 위를 끌면 그 기간의 지출과 수입을 합쳐 보여줘요. 폰에서는 '기간'을 켜고 시작일과 끝일을 누르거나 끌어요. '하루씩'을 누르면 돌아가요.</dd></div></dl></div>
-  <div class="gb-calrow">
-   <div class="gb-calmain">
-    <div class="gb-calwrap dash-skeleton" data-draw="cal"></div>
-    <div class="gb-calbar">
-     <div class="gb-seg" role="group" aria-label="달력에서 고르는 방식"><button type="button" class="gb-rm" data-rm="0" aria-pressed="true">하루씩</button><button type="button" class="gb-rm" data-rm="1" aria-pressed="false">기간</button></div>
-     <span class="gb-calhint" data-draw="cal-hint" aria-live="polite"></span>
-     <button type="button" class="gb-morebtn gb-allgo">이 달 전체 내역 보기 ›</button>
-    </div>
-   </div>
-   <div class="gb-calside" id="cal-flow">
-    <h3>누적 지출</h3>
-    <div class="gb-chart gb-flowchart" data-draw="cumflow"></div>
-    <div class="gb-legend"><span><i data-draw="lg-cum"></i>이 달</span><span><i class="gb-lg-prev"></i>지난달</span></div>
-    <h3 class="gb-topdayh">많이 쓴 날</h3>
-    <div class="gb-topdays" data-draw="topdays"></div>
-   </div>
-   <div class="gb-card gb-calday" id="cal-day" data-draw="cal-detail"></div>
-  </div>
- </details>
- <details class="gb-fold" id="categories" open>
-  <summary>항목별 지출 <button type="button" class="gb-q1" aria-expanded="false" aria-label="항목별 지출 도움말">?</button></summary>
-  <div class="gb-helpbox" hidden><dl><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2.5"/><path d="M6 7v10" stroke-width="3.4"/></svg>파란 칸</dt><dd>그 달에 많이 쓴 3개 항목이에요. 많이 쓴 순서대로 왼쪽 테두리가 더 진해요.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="none"><path d="M8 7l4 7H4z"/><path d="M16 17l-4-7h8z" opacity=".5"/></g></svg>지난달과의 차이</dt><dd>▲는 지난달보다 늘어난 금액, ▼는 줄어든 금액이에요.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="2.5" stroke-dasharray="3 2.6"/></svg>점선 테두리 칸</dt><dd>아직 분류하지 않은 '확인 필요'예요. 금액과 상관없이 맨 뒤에 따로 두었어요.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="7.5"/></svg>항목 누르기</dt><dd>그 항목의 비중, 월별 그래프, 세부 내역이 아래에 나와요. 맨 앞 '전체 보기'를 누르면 그 달 모든 지출이 날짜별로 나와요.</dd></div></dl></div>
-  <div class="gb-tilebar">
-   <div class="gb-seg" role="group" aria-label="비교 개수">
-    <button type="button" class="gb-cmp-btn" data-cmp="1" aria-pressed="true">하나씩</button>
-    <button type="button" class="gb-cmp-btn" data-cmp="2" aria-pressed="false">2개 비교</button>
-    <button type="button" class="gb-cmp-btn" data-cmp="3" aria-pressed="false">3개 비교</button>
-    <button type="button" class="gb-cmp-btn" data-cmp="0" aria-pressed="false">여러 개 합산</button>
-   </div>
-   <label class="gb-check gb-csum-wrap" hidden><input type="checkbox" class="gb-csum"> 합산 추이도 보기</label>
-   <button type="button" class="gb-linkbtn gb-clear">선택 해제</button>
-   <button type="button" class="gb-linkbtn cm-go">항목 정리 ›</button>
-  </div>
-  <div class="gb-catwrap">
-   <div class="gb-catline">
-    <div class="gb-wholebox" data-draw="cat-whole"></div>
-    <div class="gb-catstrip dash-skeleton" data-draw="cat-tiles"></div>
-   </div>
-   <div class="gb-catpop" data-draw="cat-pop"></div>
-  </div>
-  <div class="gb-catcharts">
-  <div class="gb-card gb-donuts" id="cat-share">
-   <div class="gb-donutbox">
-    <h3>이 달 지출 비중</h3>
-    <div class="gb-donut" data-draw="donut-all"></div>
-   </div>
-   <div class="gb-donutbox">
-    <h3 data-draw="donut-sel-title">—</h3>
-    <div class="gb-donut" data-draw="donut-sel"></div>
-   </div>
-  </div>
-  <div class="gb-card" id="cat-trend-card">
-    <h3>선택한 항목의 월별 지출</h3>
-    <div class="gb-chart dash-skeleton" data-draw="cat-trend"></div>
-    <div class="gb-legend" data-draw="cat-legend"></div>
-   </div>
-  </div>
-  <div class="gb-cmp">
-   <div id="cat-detail">
-    <div class="gb-sechead">
-     <h3>세부 내역</h3>
-     <label class="gb-field">금액 필터
-      <select class="dash-select gb-min" aria-label="금액 필터 (세부 내역)">
-      <option value="0">전체</option>
-    <option value="10000">1만 원 이상</option>
-    <option value="50000">5만 원 이상</option>
-    <option value="100000">10만 원 이상</option>
-    <option value="300000">30만 원 이상</option>
-    <option value="500000">50만 원 이상</option>
-    <option value="1000000">100만 원 이상</option>
-      </select>
-     </label>
-    </div>
-    <div class="gb-wrap" data-draw="cat-table"></div>
-   </div>
-  </div>
- </details>
- </div>
- <div class="gb-pane gb-off" data-pane="trend" role="tabpanel" aria-hidden="true">
- <details class="gb-fold gb-card" id="trend" open>
-  <summary>월별 지출과 수입 <button type="button" class="gb-q1" aria-expanded="false" aria-label="월별 지출과 수입 도움말">?</button></summary>
-  <div class="gb-helpbox" hidden><dl><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-6M11 19V9M17 19v-4" stroke-width="3.2"/><circle cx="17" cy="7" r="1.8" fill="currentColor"/></svg>막대와 선</dt><dd>막대는 지출이고, 아래쪽 진한 부분이 정기 지출이에요. 주황색 선은 수입이에요.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="7.5"/></svg>막대 누르기</dt><dd>페이지 전체가 그 달로 바뀌어요. 보고 있는 달은 막대에 실선 테두리가 있어요.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M7.5 8.5L4 12l3.5 3.5M16.5 8.5L20 12l-3.5 3.5"/></svg>옆으로 끌기</dt><dd>그래프 위를 옆으로 끌면 그 기간만 골라 합계를 보여줘요. 3·6·12개월을 누르면 그 기간으로 돌아가요.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="2.5" stroke-dasharray="3 2.6"/></svg>점선 테두리 막대</dt><dd>아직 한 달치 내역이 다 쌓이지 않은 달이에요. 그래프의 숫자는 모두 10만 원 단위로 반올림했어요.</dd></div></dl></div>
-  <div class="gb-trendbar">
-   <div class="gb-seg" role="group" aria-label="표시 기간">
-    <button type="button" class="gb-span-btn" data-span="12" aria-pressed="true">12개월</button>
-    <button type="button" class="gb-span-btn" data-span="6" aria-pressed="false">6개월</button>
-    <button type="button" class="gb-span-btn" data-span="3" aria-pressed="false">3개월</button>
-   </div>
-   <div class="gb-range">
-    <label class="gb-field">선택 기간
-     <span class="gb-rangeins"><input type="month" class="gb-rfrom" aria-label="시작 월"> ~ <input type="month" class="gb-rto" aria-label="끝 월"></span>
-    </label>
-    <button type="button" class="gb-linkbtn gb-rclear">기간 해제</button>
-   </div>
-  </div>
-  <div class="gb-trendgrid">
-   <div class="gb-chart dash-skeleton" data-draw="trend"></div>
-   <div class="gb-sumcard" id="range-sum">
-    <h3 data-draw="rs-title">—</h3>
-    <dl>
-     <dt>지출 합계</dt><dd data-draw="rs-spend">—</dd>
-     <dt>수입 합계</dt><dd data-draw="rs-income">—</dd>
-     <dt>수입 − 지출</dt><dd data-draw="rs-net">—</dd>
-     <dt>월평균 지출</dt><dd data-draw="rs-avg">—</dd>
-    </dl>
-    <p class="gb-note" data-draw="rs-note"></p>
-   </div>
-  </div>
-  <div class="gb-legend"><span><i data-draw="lg-all"></i>전체 지출</span><span><i data-draw="lg-routine"></i>그중 정기 지출</span><span><i data-draw="lg-income"></i>수입</span><span><i class="gb-lg-partial"></i>진행 중인 달</span></div>
- </details>
- <details class="gb-fold" id="routine" open>
-  <summary>정기 출금 <button type="button" class="gb-q1" aria-expanded="false" aria-label="정기 출금 도움말">?</button></summary>
-  <div class="gb-helpbox" hidden><dl><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-6M11 19V9M17 19v-4" stroke-width="3.2"/><circle cx="17" cy="7" r="1.8" fill="currentColor"/></svg>그래프</dt><dd>달마다 나간 정기 지출이에요. 막대를 누르면 그 달로 바뀌어요. 저축과 카드대금은 지출이 아니라서 넣지 않았어요.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7h11M9 12h11M9 17h11"/><path d="M4.5 7h.01M4.5 12h.01M4.5 17h.01" stroke-width="2.8"/></svg>매달 목록</dt><dd>고른 달에 나간 금액이에요. '보통'은 돈이 나간 달들의 중간값이에요.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>연간 구독</dt><dd>결제한 달에 전액이 들어가요. '한 달 치씩 나누기'를 켜면 결제한 달부터 열두 달에 나눠 들어가요.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v8l6.5 4.5"/></svg>'나누기'가 적용되는 곳</dt><dd>맨 위 정기 지출 카드와 이 그래프예요. 총지출과 남은 돈은 실제로 결제한 달 그대로예요.</dd></div></dl></div>
-  <div class="gb-rtrow">
-   <div class="gb-rtmain">
-    <div class="gb-chart gb-rtchart" data-draw="routine-trend"></div>
-    <div class="gb-legend gb-rtlegend" data-draw="routine-legend"></div>
-   </div>
-   <aside class="gb-rtside" id="annual">
-    <div class="gb-ahd"><h3 class="gb-rsub">연간 구독</h3>
-    <label class="gb-check"><input type="checkbox" class="gb-spread"> 한 달 치씩 나누기</label></div>
-    <div data-draw="annual"></div>
-   </aside>
-  </div>
-  <h3 class="gb-rsub">매달</h3>
-  <div class="gb-wrap dash-skeleton" data-draw="routine"></div>
- </details>
- </div>
- <div class="gb-pane gb-off" data-pane="manage" role="tabpanel" aria-hidden="true">
- <details class="gb-fold" id="review" open>
-  <summary>검토 권장 <span class="gb-badge" data-draw="rv-count">—</span> <button type="button" class="gb-q1" aria-expanded="false" aria-label="검토 권장 도움말">?</button></summary>
-  <div class="gb-helpbox" hidden><dl><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/></svg>여기 나오는 것</dt><dd>10만 원 이상인데 자동으로만 분류된 지출과, 어디에 썼는지 모르는 내역이에요. 틀렸다는 뜻은 아니에요.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16 5l3 3L9 18z"/></svg>고치기</dt><dd>내역을 누르면 항목과 메모를 바꿀 수 있어요.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>분류가 맞으면</dt><dd>그대로 저장을 누르세요. 확인한 것으로 보고 목록에서 빠져요.</dd></div></dl></div>
-  <div class="gb-tilebar">
-   <div class="gb-seg" role="group" aria-label="검토 범위">
-    <button type="button" class="gb-rv-btn" data-rv="month" aria-pressed="true">선택한 달</button>
-    <button type="button" class="gb-rv-btn" data-rv="all" aria-pressed="false">전체 기간</button>
-   </div>
-  </div>
-  <div class="gb-wrap" data-draw="rv-list"></div>
- </details>
- <details class="gb-fold" id="catman" open>
-  <summary>항목 정리 <button type="button" class="gb-q1" aria-expanded="false" aria-label="항목 정리 도움말">?</button></summary>
-  <div class="gb-helpbox" hidden><dl><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h9M9.5 8.5L13 12l-3.5 3.5"/><path d="M13 5h5a2 2 0 012 2v10a2 2 0 01-2 2h-5"/></svg>내역 옮기기</dt><dd>끌어서 항목에 놓거나, 여러 개 고른 뒤 화면 아래에 뜨는 창에서 한 번에 옮겨요. 폰에서는 ⠿를 잡고 끌어요.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/></svg>같은 이름 묶기</dt><dd>같은 이름을 전부 옮기면 앞으로 들어올 내역에도 적용돼요. 한 건만 옮기려면 묶음을 펼치거나 묶기를 끄세요.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>기간</dt><dd>1·3·6개월과 1년은 위에서 고른 달까지 거슬러 모아 봐요.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16 5l3 3L9 18z"/></svg>이름 바꾸기·합치기·삭제</dt><dd>보고 있는 기간과 상관없이 늘 모든 달에 적용돼요. 합치거나 지운 항목은 맨 아래 목록에서 되살릴 수 있어요.</dd></div></dl></div>
-  <div class="cm-grid">
-   <div class="cm-left">
-   <div class="cm-tools">
-    <div class="gb-seg" role="group" aria-label="정리할 종류">
-     <button type="button" class="cm-kind" data-kind="지출" aria-pressed="true">지출</button>
-     <button type="button" class="cm-kind" data-kind="수입" aria-pressed="false">수입</button>
-    </div>
-    <button type="button" class="gb-btn gb-btn2 cm-merge">합치기</button>
-   </div>
-   <div class="cm-cats" data-draw="cm-cats"></div>
-   </div>
-   <div class="cm-main">
-    <div class="cm-headrow">
-     <div class="cm-head" data-draw="cm-head"></div>
-     <div class="gb-seg" role="group" aria-label="모아 볼 기간">
-      <button type="button" class="cm-span" data-span="0" aria-pressed="true">전체</button>
-      <button type="button" class="cm-span" data-span="1" aria-pressed="false">1개월</button>
-      <button type="button" class="cm-span" data-span="3" aria-pressed="false">3개월</button>
-      <button type="button" class="cm-span" data-span="6" aria-pressed="false">6개월</button>
-      <button type="button" class="cm-span" data-span="12" aria-pressed="false">1년</button>
-     </div>
-    </div>
-    <div class="cm-pbox" data-draw="cm-panel"></div>
-    <div class="cm-filter">
-     <input type="search" class="cm-in cm-q" placeholder="이 안에서 찾기" aria-label="항목 안에서 찾기" autocomplete="off">
-     <select class="gb-select" data-draw="cm-sub" aria-label="세부 분류로 거르기"></select>
-     <select class="gb-select cm-sort" aria-label="정렬"><option value="amt">금액 큰 순</option><option value="n">건수 많은 순</option><option value="date">최근 순</option><option value="name">이름 순</option></select>
-     <label class="gb-check"><input type="checkbox" class="cm-group" checked> 같은 이름 묶기</label>
-     <button type="button" class="gb-linkbtn cm-undo" disabled>↩ 되돌리기</button>
-    </div>
-    <div class="cm-list" data-draw="cm-list"></div>
-   </div>
-  </div>
-  <div class="cm-gone" data-draw="cm-gone"></div>
-  <div class="cm-bar" data-draw="cm-bar"></div>
- </details>
- <details class="gb-fold" id="cash">
-  <summary>현금·직접 입력 <button type="button" class="gb-q1" aria-expanded="false" aria-label="현금·직접 입력 도움말">?</button></summary>
-  <div class="gb-helpbox" hidden><dl><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="17" height="10" rx="2"/><circle cx="12" cy="12" r="2.2"/></svg>언제 쓰나요</dt><dd>은행 내역에 안 잡히는 현금 수입(보너스 등)이나 현금 지출을 적어요.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>어디에 반영되나요</dt><dd>그 달 합계와 위의 지출·수입 카드 내역에 함께 들어가요.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="11" width="13" height="8.5" rx="2"/><path d="M8.5 11V8.5a3.5 3.5 0 017 0V11"/></svg>누가 보나요</dt><dd>비밀번호로 잠겨 저장돼서 본인만 볼 수 있어요.</dd></div></dl></div>
-  <form class="gb-cashform" id="cash-form">
-   <label class="gb-field">날짜<input type="date" name="date" required min="2020-01-01" max="2035-12-31"></label>
-   <label class="gb-field">구분
-    <select class="dash-select" name="kind"><option value="수입">수입</option><option value="지출">지출</option></select>
-   </label>
-   <label class="gb-field">항목<input type="text" name="cat" list="gb-cat-list" placeholder="예: 급여, 식비" required maxlength="20"></label>
-   <label class="gb-field">내용<input type="text" name="name" placeholder="예: 현금 보너스" required maxlength="40"></label>
-   <label class="gb-field">금액(원)<input type="number" name="amt" min="1" step="1" required></label>
-   <button type="submit" class="gb-btn">추가</button>
-  </form>
-  <datalist id="gb-cat-list" data-draw="cat-options"></datalist>
-  <p class="gb-msg" id="cash-unsaved" hidden>저장되지 않았어요. 다시 시도해 주세요.</p>
-  <div class="gb-wrap" data-draw="cash-list"></div>
- </details>
- <details class="gb-fold" id="prefs" open>
-  <summary>표시 설정</summary>
-  <div class="gb-pref">
-   <label class="gb-check"><input type="checkbox" class="gb-bigon" checked> 큰 지출 <span class="gb-hi">강조</span>하기</label>
-   <span><input type="number" class="cm-in gb-bigv" min="1" max="100000" step="1" value="10" inputmode="numeric" aria-label="강조할 기준 금액 (만 원)"> 만 원 이상</span>
-   <p class="gb-msg" id="pref-msg" hidden></p>
-  </div>
- </details>
-  <details class="gb-fold" id="mydata" open>
-    <summary>내 데이터</summary>
-    <p class="gb-note">비밀번호로 잠근 뒤 저장해서 로그인한 PC와 폰에서 같은 내용이 보여요. 저장소 관리 화면에서는 읽을 수 없는 글자로만 보여요.</p>
-    <div class="gb-datagrid">
-      <div><h3>내역</h3><p class="gb-note" id="data-state"></p><div class="gb-acts"><button type="button" class="gb-btn" data-act="import">내역 파일 넣기</button></div></div>
-      <form id="pw-form" autocomplete="off"><div><h3>비밀번호 바꾸기</h3><p class="gb-note">바꾸면 이미 열어 둔 기기는 그대로 쓰고, 다음에 물을 때부터 새 비밀번호를 넣어요.</p></div>
-        <input class="gb-in" type="password" id="pw-now" autocomplete="current-password" placeholder="지금 비밀번호" aria-label="지금 비밀번호" required><input class="gb-in" type="password" id="pw-next" autocomplete="new-password" inputmode="numeric" maxlength="6" placeholder="새 비밀번호 (숫자 4자리나 6자리)" aria-label="새 비밀번호" required><input class="gb-in" type="password" id="pw-again" autocomplete="new-password" inputmode="numeric" maxlength="6" placeholder="새 비밀번호 한 번 더" aria-label="새 비밀번호 한 번 더" required>
-        <div class="gb-acts"><button type="submit" class="gb-btn gb-btn2">바꾸기</button></div><p id="pw-msg" role="status" hidden></p></form>
-      <div><h3>이 기기</h3><p class="gb-note" id="dev-state"></p><div class="gb-acts"><button type="button" class="gb-btn gb-btn2" data-act="lock">지금 잠그기</button><button type="button" class="gb-linkbtn" data-act="logout">로그아웃</button></div></div>
-      <div><h3>화면 색</h3><p class="gb-note">이 기기에만 적용돼요. 삼성 인터넷에서 색이 이상하면 '어둡게'를 골라 주세요.</p><div class="gb-acts" id="theme-pick" role="group" aria-label="화면 색"><button type="button" class="gb-btn gb-btn2" data-theme-set="">자동</button><button type="button" class="gb-btn gb-btn2" data-theme-set="light">밝게</button><button type="button" class="gb-btn gb-btn2" data-theme-set="dark">어둡게</button></div></div>
-      <form id="backup-form" autocomplete="off"><div><h3>백업</h3><p class="gb-note" id="backup-state"></p></div>
-        <input class="gb-in" type="password" id="backup-pw" autocomplete="new-password" placeholder="백업 비밀번호 (4자 이상, 길수록 안전)" aria-label="백업 비밀번호" required>
-        <div class="gb-acts"><button type="submit" class="gb-btn gb-btn2">백업 만들기</button><button type="button" class="gb-linkbtn" data-act="restore">백업 불러오기</button></div><p id="backup-msg" role="status" hidden></p></form>
-      <div id="share-box"><h3>공유로 받기 <span class="gb-testtag">시험 기능</span></h3><p class="gb-note">메일에서 뱅크샐러드 파일을 길게 누르거나 연 다음 <b>공유 → 가계부</b>를 고르면, 파일을 따로 저장하지 않고 바로 넣을 수 있어요. 안드로이드에서 크롬으로 가계부를 설치했을 때만 목록에 나와요.</p><p class="gb-note" id="share-state"></p></div>
-      <div id="app-box"><h3>앱처럼 쓰기</h3><p class="gb-note">홈 화면에 설치하면 주소창 없이 앱처럼 열려요.</p><div class="gb-acts"><button type="button" class="gb-btn gb-btn2" id="app-btn">설치 방법 보기</button></div></div>
-    </div>
-  </details>
-  <details class="gb-fold" id="labels">
-    <summary>AI로 상품명 붙이기</summary>
-    <p class="gb-note">쿠팡처럼 무엇을 샀는지 안 나오는 결제에, 내가 쓰는 AI(Claude, ChatGPT, Gemini 등)의 도움을 받아 상품명과 항목을 붙여요.</p>
-    <div class="gb-form">
-      <div class="gb-acts"><select class="dash-select" id="lb-kind" aria-label="상품명을 붙일 곳"></select><button type="button" class="gb-linkbtn" id="lb-del" hidden>목록에서 빼기</button></div>
-      <form class="gb-lbadd" id="lb-add" autocomplete="off" hidden>
-        <label>내역에 찍힌 이름<small>일부만 적어도 돼요. 칸을 누르면 알아보기 어려운 이름이 나와요.</small><input class="gb-in" id="lb-word" list="lb-names" maxlength="40" required minlength="2" placeholder="예: 오늘의집"></label><datalist id="lb-names"></datalist>
-        <label>산 내용을 확인할 곳<small>비워 두면 '○○ 주문내역'으로 적어요.</small><input class="gb-in" id="lb-where" maxlength="40" placeholder="예: 오늘의집 주문내역, 카드 영수증 메일"></label>
-        <label class="gb-check"><input type="checkbox" id="lb-abroad"> 외화로 사는 곳이에요</label>
-        <div class="gb-acts"><button type="submit" class="gb-btn">이곳 더하기</button><span class="gb-note" id="lb-found" role="status"></span></div>
-      </form>
-      <div class="gb-form" id="lb-steps">
-      <label>1. 이 글을 복사해 AI에게 보내기<small>주문내역 캡처나 복사한 글도 함께 보내 주세요. 여기에는 고른 곳의 이름과 결제 날짜, 금액만 들어 있고, 보내면 그 AI가 보게 돼요.</small><textarea class="gb-in" id="lb-prompt" rows="6" readonly></textarea></label>
-      <div class="gb-acts"><button type="button" class="gb-btn" id="lb-copy">복사하기</button></div>
-      <label>2. AI의 답을 붙여 넣기<small>'날짜|금액|상품명|항목' 형식이에요. 날짜와 금액이 맞는 결제에만 붙어요.</small><textarea class="gb-in" id="lb-answer" rows="6" placeholder="2026-01-15|23900|주방세제 외 1개|생활·쇼핑"></textarea></label>
-      <ul class="gb-lbpre" id="lb-pre" hidden></ul>
-      <p id="lb-msg" role="status" hidden></p>
-      <div class="gb-acts"><button type="button" class="gb-btn" id="lb-apply" disabled>상품명 붙이기</button><button type="button" class="gb-linkbtn" id="lb-undo" hidden>방금 붙인 것 되돌리기</button></div>
-      </div>
-    </div>
-  </details>
- <details class="gb-foot" id="rules">
-  <summary>분류 기준</summary>
-  <ul>
-   <li>데이터: 뱅크샐러드 내보내기 (<span data-draw="cover">—</span>). 첫 달과 마지막 달은 일부 기간만 있어요.</li>
-   <li>새 파일을 넣으면 이미 있던 거래는 지금 분류를 그대로 두고, 처음 보는 거래만 새로 분류해요. 파일보다 앞선 기간은 그대로 남아요.</li>
-   <li>단골 가게, 사람별 송금, 구독은 정해 둔 내 규칙을 먼저 따라요. 규칙은 내역과 함께 잠겨 저장돼요.</li>
-   <li>한 통장에서 나간 돈이 5분 안에 다른 내 통장으로 같은 금액 들어오면 내부 이체로 봐요.</li>
-   <li>본인 이름으로 보낸 돈은 같은 날 같은 금액(10만 원 이상)으로 나눠 보냈거나, 100만 원 이상이면서 10만 원 단위면 내부 이체로 봐요. 나머지는 과태료·공과금일 수 있어 '확인 안 된 이체'로 따로 모으고 지출에 넣지 않아요.</li>
-   <li>'내 계좌예요'를 고른 이름은 다음부터 내부 이체로 봐요. 만 원 단위가 아니면 다시 물어봐요.</li>
-   <li>충전한 돈의 절반도 쓴 내역이 없으면 검토 목록에 올려요.</li>
-   <li>외화 거래는 원화로 바꾸지 않고 확인 필요로 둬요.</li>
-   <li>어디에 썼는지 모르는 결제는 5만 원 이상이면 확인 필요로, 더 적으면 기타로 둬요.</li>
-   <li>사람에게 보낸 돈은 전에 정한 항목을 따르고, 처음 보는 사람이면 기타로 둬요. 처음 보는 사람에게 보낸 돈이 모두 30만 원 이상일 때만 가장 큰 한 건을 검토 목록에 올려요.</li>
-   <li>카드대금과 페이 충전은 쓴 내역이 따로 있으니 지출로 세지 않아요.</li>
-   <li>1년에 한 번 나가는 구독처럼 정기 지출로 안 잡힌 건은 ✎에서 '매달'이나 '1년마다'를 고르면 들어가요. 연간 구독은 '추이'의 정기 출금에 따로 모여요.</li>
-   <li>음수 금액은 환불·취소예요.</li>
-   <li>쿠팡처럼 무엇을 샀는지 안 나오는 결제는 관리 탭의 'AI로 상품명 붙이기'로 이름을 붙일 수 있어요.</li>
-   <li>'현금·직접 입력'에 적은 내역은 은행 내역과 함께 합계에 들어가요.</li>
-   <li>정기 결제가 3번 이상 같은 금액이다가 달라지면 '확인할 것'에 알려요. 새 금액이 3번 이어지면 알림이 사라져요. 관리비처럼 매번 다른 것은 빼요.</li>
-   <li>항목은 '항목 정리'에서 바꿔요. 같은 이름을 전부 옮기면 앞으로 들어올 내역에도 적용되고, 일부만 옮기거나 쿠팡·송금처럼 여러 용도로 쓰는 이름이면 고른 건만 바뀌어요. 같은 내역을 여러 번 바꾸면 마지막 것을 따라요.</li>
-   <li>내역 오른쪽 ✎를 누르면 그 건의 항목·세부를 직접 바꿀 수 있어요. 바꾼 건에는 '수정됨'이 붙고, '원래대로'로 되돌릴 수 있어요.</li>
-  </ul>
- </details>
- <details class="gb-fold gb-quiet" id="transfers">
-  <summary>내부 이체 (합계에서 제외) <button type="button" class="gb-q1" aria-expanded="false" aria-label="내부 이체 도움말">?</button></summary>
-  <div class="gb-helpbox" hidden><dl><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h13M15 6l3 3-3 3M19 15H6M9 12l-3 3 3 3"/></svg>여기 있는 것</dt><dd>카드대금, 내 계좌·증권 이체, 저축 납입, 페이 충전이에요. 쓴 돈이 아니라서 합계에서 빠져요.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/></svg>내부 이체로 본 이유</dt><dd>내역마다 이름 아래에 적어 두었어요.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16 5l3 3L9 18z"/></svg>실제로 쓴 돈이라면</dt><dd>✎를 눌러 지출 항목을 고르면 지출로 옮겨져요.</dd></div></dl></div>
-  <div class="gb-tiles" data-draw="xfer-tiles"></div>
-  <div class="gb-sechead gb-gap"><h3>내역</h3><label class="gb-field">금액 필터
-   <select class="dash-select gb-min" aria-label="금액 필터 (내부 이체)">
-    <option value="0">전체</option>
-    <option value="10000">1만 원 이상</option>
-    <option value="50000">5만 원 이상</option>
-    <option value="100000">10만 원 이상</option>
-    <option value="300000">30만 원 이상</option>
-    <option value="500000">50만 원 이상</option>
-    <option value="1000000">100만 원 이상</option>
-   </select>
-  </label></div>
-  <div class="gb-wrap" data-draw="xfer-detail"></div>
- </details>
- </div>
- <div class="gb-pane gb-off" data-pane="search" role="tabpanel" aria-hidden="true">
- <section class="gb-fold" id="search">
-  <div class="gb-search">
-   <input type="search" class="gb-q" placeholder="예: 쿠팡, 편의점, 50000" aria-label="내역 검색" autocomplete="off" enterkeyhint="search">
-   <div class="gb-seg" role="group" aria-label="검색할 종류">
-    <button type="button" class="gb-sk-btn" data-sk="" aria-pressed="true">전체</button>
-    <button type="button" class="gb-sk-btn" data-sk="지출" aria-pressed="false">지출</button>
-    <button type="button" class="gb-sk-btn" data-sk="수입" aria-pressed="false">수입</button>
-    <button type="button" class="gb-sk-btn" data-sk="이체" aria-pressed="false">내부 이체</button>
-   </div>
-   <label class="gb-check"><input type="checkbox" class="gb-spay"> 카드·통장 이름도 찾기</label>
-   <button type="button" class="gb-q1" aria-expanded="false" aria-label="검색 도움말">?</button>
-  </div>
-  <div class="gb-helpbox" hidden><dl><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>찾는 범위</dt><dd>위에서 고른 달과 상관없이 전체 기간에서 찾아요.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg>찾는 내용</dt><dd>이름, 메모, 항목, 금액으로 찾아요. 카드·통장 이름은 체크했을 때만 찾아요.</dd></div><div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>두 단어로 찾기</dt><dd>띄어 쓰면 두 단어가 모두 들어간 내역만 나와요. 예: 쿠팡 세제</dd></div></dl></div>
-  <div class="gb-wrap" data-draw="search"></div>
- </section>
- </div>
- </div>
-</div>
-<dialog id="dlg-import" aria-labelledby="dlg-import-h"><h2 id="dlg-import-h">내역 넣기</h2><div id="dlg-import-slot"></div></dialog>
-<dialog id="dlg-restore" aria-labelledby="dlg-restore-h"><h2 id="dlg-restore-h">옮기기·백업 파일 불러오기</h2>
- <form id="restore-form" class="gb-form" autocomplete="off">
-  <label>파일<input class="gb-in" type="file" id="rst-file" accept=".json,application/json"></label>
-  <label>파일 비밀번호<input class="gb-in" type="password" id="rst-pw" autocomplete="off"><small>잠근 파일일 때만 넣어 주세요.</small></label>
-  <p class="gb-msg" id="rst-warn" hidden>지금 저장된 내용이 파일 내용으로 모두 바뀌어요.</p>
-  <p id="rst-msg" role="status" hidden></p>
-  <div class="gb-acts"><button type="submit" class="gb-btn">불러오기</button><button type="button" class="gb-linkbtn" data-close>닫기</button></div>
- </form>
-</dialog>
-<div id="toast" role="status" hidden></div>
-<div id="app-bar" role="region" aria-label="앱 설치" hidden><img src="icon-180.png" alt="" width="44" height="44"><p><b id="app-h"></b><span id="app-msg"></span></p><div class="ab"><button type="button" class="gb-btn" id="app-go">설치</button><button type="button" class="gb-linkbtn" id="app-no">나중에</button></div></div>
-<div id="exit-ask" role="alertdialog" aria-label="앱 종료 확인" hidden><div><p><b>앱을 종료할까요?</b><span id="exit-msg"></span></p><div class="gb-acts"><button type="button" class="gb-btn" id="exit-go">종료</button><button type="button" class="gb-btn gb-btn2" id="exit-no">계속 보기</button></div></div></div>
+  <h1>가계부가 새 주소로 옮겨졌어요</h1>
+  <p>잠시 후 자동으로 이동합니다. 이동하지 않으면 아래 버튼을 눌러 주세요.</p>
+  <a id="go" href="https://pabaek.github.io/gagyebu-share/">새 가계부 열기</a>
+  <small>홈 화면에 설치한 앱이라면 새 주소에서 한 번 다시 설치해 주세요.</small>
 </main>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="config.js?v=7"></script>
-<script src="vendor/d3.min.js"></script>
-<script src="vendor/pako_inflate.min.js"></script>
-<script src="core.js?v=7"></script>
-<script src="rules.js?v=7"></script>
-<script src="cloud.js?v=7"></script>
-<script src="store.js?v=7"></script>
-<script src="dashboard.js?v=7"></script>
-<script src="catman.js?v=7"></script>
-<script src="ui.js?v=7"></script>
-<script src="mobile.js?v=7"></script>
+<script>
+(async () => {
+  const TARGET = 'https://pabaek.github.io/gagyebu-share/';
+  try { localStorage.setItem('gb-mode', 'sync'); } catch {}
+  const cleanup = (async () => {
+    try {
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs
+          .filter((r) => { try { return new URL(r.scope).pathname === '/gagyebu/'; } catch { return false; } })
+          .map((r) => r.unregister().catch(() => {})));
+      }
+    } catch {}
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys
+          .filter((n) => /^gagyebu-\d+$/.test(n) || n === 'gagyebu-inbox')
+          .map((n) => caches.delete(n).catch(() => {})));
+      }
+    } catch {}
+  })();
+  await Promise.race([cleanup, new Promise((r) => setTimeout(r, 1200))]);
+  location.replace(TARGET);
+})();
+</script>
 </body>
 </html>

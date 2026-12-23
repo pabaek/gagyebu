@@ -1,10 +1,6 @@
-# 가계부 (내가 쓰는 것)
+# 가계부 (주소 이동)
 
-뱅크샐러드 내보내기 파일로 만드는 개인 가계부 화면. 저장소에는 화면 코드만 있고 내역, 사람 이름, 분류 규칙, 이메일은 없다. 올리지 말 것.
+가계부 앱이 `pabaek/gagyebu-share`(v2.0.0)로 통합되었습니다.
 
-- 저장: 숫자 비밀번호(4자리나 6자리)로 만든 열쇠로 잠근 글자만 Firestore에 올라간다. 짧은 숫자라 저장된 글자를 통째로 얻은 사람은 풀 수 있으니, 구글 로그인과 Firestore 규칙이 첫 번째 방어선이다. 비밀번호와 풀린 내역은 기기 밖으로 나가지 않는다 (`store.js`).
-- 개인 분류 규칙은 내역과 함께 잠겨 저장된다. `rules.js`에는 누구에게나 맞는 규칙만 둔다.
-- `dashboard.js`, `catman.js`, `app.css`: 화면. `core.js`: 파일 읽기. `cloud.js`: 로그인과 저장소. `ui.js`: 잠금 화면, 파일 넣기, 백업. `mobile.js`: 앱 설치와 뒤로가기.
-- 새 파일을 더하면 `index.html`의 script와 `sw.js`의 SHELL에도 넣는다.
-- 고친 뒤에는 `index.html`의 `?v=` 숫자를 올린다. 그래야 새 코드와 옛 코드가 섞이지 않는다.
-- 고치면 1분쯤 뒤 https://pabaek.github.io/gagyebu/ 에 반영된다.
+- 새 주소: https://pabaek.github.io/gagyebu-share/
+- 이 페이지는 동기화 모드(`localStorage['gb-mode'] = 'sync'`)를 설정하고 예전 `/gagyebu/` 서비스 워커와 캐시를 정리한 뒤 새 주소로 자동 이동합니다.
