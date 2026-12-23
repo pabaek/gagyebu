@@ -17,6 +17,7 @@
     if (open) received();
   };
   const busy = async (form, msg, f) => { const b = form.querySelector('[type=submit]'); b.disabled = true; say(msg, '잠시만요…'); try { await f(); say(msg, ''); form.reset(); } catch (e) { console.error(e); say(msg, why(e, '저장하지 못했어요. 인터넷을 확인하고 다시 해 주세요.'), true); } finally { b.disabled = false; } };
+  addEventListener('gb-nosave', () => toast('이 브라우저가 로그인을 저장하지 못했어요. 시크릿 모드라면 일반 창에서 열어 주세요.'));
   $('#gate-login').addEventListener('click', () => S.login()); $('#gate-retry').addEventListener('click', () => location.reload());
   $('#new-form').addEventListener('submit', (e) => { e.preventDefault(); const pw = $('#new-pw').value; if (pw !== $('#new-pw2').value) return say($('#new-msg'), '두 비밀번호가 달라요.', true); busy(e.target, $('#new-msg'), () => S.create(pw, $('#new-keep').checked)); });
   // 다섯 번 틀리면 1분 쉬게 해서, 기기를 주운 사람이 숫자를 하나씩 눌러 보기 어렵게 한다

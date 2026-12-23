@@ -1430,7 +1430,7 @@
   gb.sk = b.dataset.sk; gb.sMore = 0; document.querySelectorAll('.gb-sk-btn').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); dash.draw('search');
  }));
  document.querySelectorAll('.gb-tab').forEach((b) => b.addEventListener('click', () => gb.setTab(b.dataset.tab)));
- try { const t = localStorage.getItem('gb-tab'); if (t && document.querySelector(`.gb-pane[data-pane="${t}"]`)) gb.setTab(t); } catch {}
+ try { const t = localStorage.getItem('gb-tab'); if (t && !matchMedia('(max-width: 560px)').matches && document.querySelector(`.gb-pane[data-pane="${t}"]`)) gb.setTab(t); } catch {}
  // Review list
  document.querySelectorAll('.gb-rv-btn').forEach((b) => b.addEventListener('click', () => dash.setParams({ rv: b.dataset.rv })));
  dash.onData(() => { const v = dash.params().rv === 'all' ? 'all' : 'month'; document.querySelectorAll('.gb-rv-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rv === v))); });

@@ -10,6 +10,12 @@
   root.dataset.tab = document.querySelector('.gb-tab[aria-selected=true]')?.dataset.tab || 'month';
   document.querySelectorAll('.gb-tab').forEach((b) => b.addEventListener('click', () => { if (matchMedia('(max-width: 560px)').matches) scrollTo(0, 0); }));
 
+  // 아래 탭이 화면 밖으로 밀려나지 않게, 실제로 보이는 높이에 맞춘다 (키보드가 올라온 동안은 그대로)
+  const nav = $('.gb-tabs'), vv = window.visualViewport;
+  const fit = () => { const gap = vv && Math.abs(vv.scale - 1) < 0.02 ? Math.round(document.documentElement.clientHeight - vv.offsetTop - vv.height) : 0; nav.style.bottom = gap > 2 && gap < 160 && matchMedia('(max-width: 560px)').matches ? `${gap}px` : ''; };
+  if (vv) { ['resize', 'scroll'].forEach((e) => vv.addEventListener(e, fit)); addEventListener('resize', fit); }
+  new MutationObserver(() => { if (!root.hidden) { if ($('#gate').contains(document.activeElement)) document.activeElement.blur(); setTimeout(fit, 400); } }).observe(root, { attributeFilter: ['hidden'] });
+
   /* 뒤로가기: 열린 창, 펼친 카드, 다른 탭을 한 겹씩 세어 방문 기록을 같은 수만큼 쌓는다(state.d).
      뒤로 = 맨 위 한 겹만 닫기. 설치한 앱에서는 맨 아래에 한 칸을 더 두어 꺼지기 전에 묻는다.
      브라우저는 화면을 한 번도 누르지 않은 상태에서 쌓은 기록을 건너뛰므로 첫 터치 뒤부터 쌓는다. */
@@ -39,7 +45,7 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden && asking) ask(false); });
 
   /* [공유로 받기: 시험 기능] 공유 목록에 뜨게 하는 설정은 안드로이드 크롬에만 준다. 삼성 인터넷은 이 설정이 있으면 설치에 실패할 수 있다 */
-  if (/Android/.test(navigator.userAgent) && /Chrome\//.test(navigator.userAgent) && !/SamsungBrowser|; wv\)|KAKAOTALK|EdgA|OPR\//i.test(navigator.userAgent)) document.querySelector('link[rel=manifest]').href = 'manifest-share.webmanifest?v=5';
+  if (/Android/.test(navigator.userAgent) && /Chrome\//.test(navigator.userAgent) && !/SamsungBrowser|; wv\)|KAKAOTALK|EdgA|OPR\//i.test(navigator.userAgent)) document.querySelector('link[rel=manifest]').href = 'manifest-share.webmanifest?v=6';
 
   /* 앱처럼 설치: 휴대폰에서만 권하고, 닫으면 2주 동안 다시 권하지 않는다 */
   let ev = null; const bar = $('#app-bar');

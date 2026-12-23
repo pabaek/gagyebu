@@ -50,14 +50,17 @@ window.GBStore = (() => {
     if (!m) { if (key) { stop(); await keep(false); } meta = null; return phase('new'); }
     const fresh = !meta || meta.id !== m.id; meta = m; if (!fresh) return;
     if (key) stop();
-    let k = null; try { k = await idb('readonly', (s) => s.get('key')); } catch {}
+    let k = null; try { k = await Promise.race([idb('readonly', (s) => s.get('key')), new Promise((ok) => setTimeout(ok, 4000))]); } catch {}
     if (k && k.uid === user.uid && k.id === m.id) { key = k.key; kept = true; phase('busy'); open(); } else phase('locked');
   }
   let offMeta = null;
   const watch0 = () => { offMeta?.(); offMeta = Cl.watch('meta', (m) => { onMeta(m).catch(bad); }, bad); };
   function start(f) {
     listener = f; if (!Cl.ready) return phase('error', '아직 저장소가 연결되지 않았어요.');
-    phase('busy'); Cl.back().catch((e) => phase('out', e.message)).finally(() => Cl.onUser((u) => { offMeta?.(); offMeta = null; stop(); meta = null; user = u; if (!u) return phase('out'); phase('busy'); watch0(); }));
+    phase('busy'); let note = ''; Cl.back().then((saved) => {
+      if (saved && matchMedia('(display-mode: standalone)').matches) { location.replace(location.pathname + location.search); return new Promise(() => {}); } // 설치한 앱은 구글 화면을 다녀오면 화면 높이가 어긋날 수 있어 깨끗하게 다시 연다
+      if (saved === false) note = 'nosave';
+    }).catch((e) => { note = e.message; }).then(() => Cl.onUser((u) => { offMeta?.(); offMeta = null; stop(); meta = null; user = u; if (!u) { if (!note && Cl.canResume?.()) return Cl.login(true); return phase('out', note && note !== 'nosave' ? note : ''); } Cl.remember?.(u.email); navigator.storage?.persist?.().catch(() => {}); if (note === 'nosave') setTimeout(() => dispatchEvent(new Event('gb-nosave')), 3000); note = ''; phase('busy'); watch0(); }));
   }
   const strong = (pw) => { if (!/^(\d{4}|\d{6})$/.test(pw)) throw fail('weak', '숫자 4자리나 6자리로 정해 주세요.'); };
   async function create(pw, remember) {

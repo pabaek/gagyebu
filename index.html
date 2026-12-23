@@ -8,8 +8,8 @@
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="가계부">
 <meta name="color-scheme" content="light dark"><meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest?v=5">
-<link rel="stylesheet" href="app.css?v=5">
+<link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest?v=6">
+<link rel="stylesheet" href="app.css?v=6">
 </head>
 <body>
 <main>
@@ -34,7 +34,7 @@
   <form data-gate="locked" id="lock-form" class="gb-form" hidden>
    <input type="text" name="username" autocomplete="username" class="gate-mail" hidden>
    <label>비밀번호<input class="gb-in" type="password" id="lock-pw" autocomplete="current-password" required></label>
-   <label class="gb-check"><input type="checkbox" id="lock-keep"> 이 기기에서는 다음부터 묻지 않기</label>
+   <label class="gb-check"><input type="checkbox" id="lock-keep" checked> 이 기기에서는 다음부터 묻지 않기</label>
    <p id="lock-msg" role="status" hidden></p><button type="submit" class="gb-btn">열기</button>
    <details class="gate-lost"><summary>비밀번호를 잊었어요</summary><p>저장된 내역은 비밀번호 없이는 열 수 없어요. 백업 파일이 있으면 지금 내용을 지우고 새 비밀번호를 정한 뒤 백업을 불러올 수 있어요.</p>
     <label>지우려면 '지우기'라고 적어 주세요<input class="gb-in" id="lost-word" autocomplete="off"></label><button type="button" class="gb-btn gb-btn2" id="lost-go" disabled>모두 지우고 새로 시작</button></details>
@@ -436,16 +436,16 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="config.js?v=5"></script>
+<script src="config.js?v=6"></script>
 <script src="vendor/d3.min.js"></script>
 <script src="vendor/pako_inflate.min.js"></script>
-<script src="core.js?v=5"></script>
-<script src="rules.js?v=5"></script>
-<script src="cloud.js?v=5"></script>
-<script src="store.js?v=5"></script>
-<script src="dashboard.js?v=5"></script>
-<script src="catman.js?v=5"></script>
-<script src="ui.js?v=5"></script>
-<script src="mobile.js?v=5"></script>
+<script src="core.js?v=6"></script>
+<script src="rules.js?v=6"></script>
+<script src="cloud.js?v=6"></script>
+<script src="store.js?v=6"></script>
+<script src="dashboard.js?v=6"></script>
+<script src="catman.js?v=6"></script>
+<script src="ui.js?v=6"></script>
+<script src="mobile.js?v=6"></script>
 </body>
 </html>
